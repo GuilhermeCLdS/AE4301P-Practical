@@ -1,0 +1,13 @@
+>> setup_f16;
+>> FindF16Dynamics
+>> open_system('Controller_template')
+>> figure; plot(sim_outputs.Time, sim_outputs.Data(:,3)); ylabel('h [ft]'); xlabel('t [s]'); grid on
+>> figure; plot(sim_outputs.Time, sim_outputs.Data(:,7)); ylabel('V [ft/s]'); xlabel('t [s]'); grid on
+>> max(abs(sim_outputs.Data(:,3) - sim_outputs.Data(1,3)))
+>> max(abs(sim_outputs.Data(:,7) - sim_outputs.Data(1,7)))
+>> SS_long.InputName
+>> SS_long.OutputName
+>> SS_long('q','Elevator_cmd')              #elevator to pitch rate
+>> figure; step(SS_long('q','Elevator_cmd'), 10); grid on
+>> figure; step(SS_long('q','Elevator_cmd'), 25); grid on
+>> figure; step(SS_long('q','Elevator_cmd'), 300); grid on
