@@ -3,3 +3,9 @@ CLAUDE.md
 **/CLAUDE.md
 .claude/
 notes/
+
+# MATLAB autosave backups
+*.asv
+
+# macOS Finder metadata
+.DS_Store
