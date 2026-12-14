@@ -9,6 +9,12 @@ rad2deg(trim.state(5))              % trim pitch angle [deg]
 [t,x] = f16_simulate(trim,linspace(0,5,501));
 format shortG
 max(abs(x - x(1,:))) 
+
+% addition of step_input_settings so the variables dont get wiped every
+% time
+
+step_input_settings;
+
 %3.1 step 3
 
 sim('Controller_template');

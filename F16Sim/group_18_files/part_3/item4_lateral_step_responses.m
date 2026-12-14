@@ -1,72 +1,4 @@
-% Find F16 Dynamics (Linearised)
-FindF16Dynamics;
-
-% step input settings (which input to step, and how big)
-step_input_settings
-
-% Lateral state space information
-SS_lat.StateName;
-
-StateNames = {  'phi', 
-                'psi', 
-                'Vt', 
-                'beta', 
-                'p', 
-                'r', 
-                'thrust_state', 
-                'aileron_state', 
-                'rudder_state'};
-
-SS_lat.InputName;
-
-InputNames = {  'Thrust_cmd',
-                'Aileron_cmd',
-                'Rudder_cmd'};
-
-SS_lat.OutputName;
-
-OutputNames = { 'phi',
-                'psi',
-                'Vt',
-                'beta',
-                'p',
-                'r'};
-
-
-% activating the simulink model with chosen step inputs
-sim('Controller_template');
-
-disp('sim_inputs')
-sim_inputs.DataInfo
-disp('sim_outputs')
-sim_outputs.DataInfo
-
-input_names = { 'Thrust',
-                'Elevator',
-                'Aileron',
-                'Rudder'};
-
-
-output_names = {'North [ft]', 
-                'East [ft]', 
-                'h-altitude [ft]', 
-                'Phi-roll angle [rad]',
-                'Theta-pitch angle [rad]', 
-                'Psi-heading angle [rad]', 
-                'Velocity [ft/s]', 
-                'Alpha-angle of attack [rad]', 
-                'Beta-sideslip [rad]', 
-                'p-roll rate [rad/s]', 
-                'q-pitch rate [rad/s]', 
-                'r-yaw rate [rad/s]',
-                'n_cg,x-load factor',
-                'n_cg,y-load factor',
-                'n_cg,z-load factor',
-                'Mach number',
-                'Dynamic pressure [lbf/ft^2]',
-                'Static pressure [lbf/ft^2]'};
-
-time = sim_outputs.Time;
+item3_template_step_simulation
 
 % the relation between 
 
@@ -74,9 +6,20 @@ time = sim_outputs.Time;
 if AILERON == true
     figure
     hold on
-    plot(time, sim_outputs.Data(:, 10), 'DisplayName', output_names{10}) % roll rate p
-    plot(time, sim_outputs.Data(:, 4), 'DisplayName', output_names{4}) % roll angle phi
-    plot(time, sim_outputs.Data(:, 6), 'DisplayName', output_names{6}) % heading angle psi
+    plot(time, sim_outputs.Data(:, 10) - sim_outputs.Data(1, 10), 'DisplayName', output_names{10}) % roll rate p
+    plot(time, sim_outputs.Data(:, 4) - sim_outputs.Data(1, 4), 'DisplayName', output_names{4}) % roll angle phi
+    plot(time, sim_outputs.Data(:, 6) - sim_outputs.Data(1, 6), 'DisplayName', output_names{6}) % heading angle psi
+    
+
+
+    [roll_rate_linear_response, t_lin]     = step(SS_lat('p', 'Aileron_cmd'), time, aileron_linear_step_response_options); % roll rate p
+    plot(time, roll_rate_linear_response, 'DisplayName', 'roll rate p [Linear]')
+    
+    [roll_angle_linear_response, t_lin]    = step(SS_lat('phi', 'Aileron_cmd'), time, aileron_linear_step_response_options);
+    plot(time, roll_angle_linear_response, 'DisplayName', 'roll angle phi [Linear]')
+
+    [heading_angle_linear_response, t_lin] = step(SS_lat('psi', 'Aileron_cmd'), time, aileron_linear_step_response_options);
+    plot(time, heading_angle_linear_response, 'DisplayName', 'heading angle psi [Linear]')
 
     hold off
     legend
@@ -84,6 +27,36 @@ if AILERON == true
     xlabel('Time [s]')
     grid on
 end
+
+
+% absolute difference plot for aileron:
+
+if AILERON == true 
+    figure
+    hold on
+
+    p_error   = abs(roll_rate_linear_response - (sim_outputs.Data(:, 10) - sim_outputs.Data(1, 10)));
+    phi_error = abs(roll_angle_linear_response - (sim_outputs.Data(:, 4) - sim_outputs.Data(1, 4))) ./ phi_tolerance .* 100;
+    psi_error = abs(heading_angle_linear_response - (sim_outputs.Data(:, 6) - sim_outputs.Data(1, 6))) ./ psi_tolerance .* 100;
+
+    plot(time, p_error, 'DisplayName', 'roll rate p error')
+    plot(time, phi_error, 'DisplayName', 'roll angle phi error')
+    plot(time, psi_error, 'DisplayName', 'heading angle psi error')
+
+
+    hold off
+
+    legend
+
+    title('Aileron Step Response')
+
+    ylabel('|linear - nonlinear| [% of tolerance]  (p, r: rad/s)')
+    xlabel('Time [s]')
+
+    grid on
+end
+
+% Observations:
 
 % aileron push -> plane roll LEFT (p < 0), phi go down (left wing down)
 % p jump to ~-0.25 rad/s (~14 deg/s) in ~1 s, then stay -> APERIODIC ROLL
@@ -99,24 +72,73 @@ end
 % plane keep rolling -> lift vector go in circle -> heading wiggle
 % plane dive -> speed up -> roll rate grow (p ~ V*delta_a), -0.25 -> -0.5 rad/s
 
-% data after ~29 s = garbage 
+% data after ~29 s = garbage
 
 
 % rudder-to-yaw-rate/sideslip
 if RUDDER == true
     figure
     hold on
-    plot(time, sim_outputs.Data(:, 12), 'DisplayName', output_names{12}) % yaw rate r
-    plot(time, sim_outputs.Data(:, 9), 'DisplayName', output_names{9}) % sideslip beta
-    plot(time, sim_outputs.Data(:, 4), 'DisplayName', output_names{4}) % roll angle phi
-    plot(time, sim_outputs.Data(:, 6), 'DisplayName', output_names{6}) % heading angle psi
+    plot(time, sim_outputs.Data(:, 12) - sim_outputs.Data(1, 12), 'DisplayName', output_names{12}) % yaw rate r
+    plot(time, sim_outputs.Data(:, 9) - sim_outputs.Data(1, 9), 'DisplayName', output_names{9}) % sideslip beta
+    plot(time, sim_outputs.Data(:, 4) - sim_outputs.Data(1, 4), 'DisplayName', output_names{4}) % roll angle phi
+    plot(time, sim_outputs.Data(:, 6) - sim_outputs.Data(1, 6), 'DisplayName', output_names{6}) % heading angle psi
+    
 
+
+    [yaw_rate_linear_response, t_lin]      = step(SS_lat('r', 'Rudder_cmd'), time, rudder_linear_step_response_options); 
+    plot(time, yaw_rate_linear_response, 'DisplayName', 'yaw rate r [Linear]')
+
+    [sideslip_linear_response, t_lin]      = step(SS_lat('beta', 'Rudder_cmd'), time, rudder_linear_step_response_options); 
+    plot(time, sideslip_linear_response, 'DisplayName', 'sideslip beta [Linear]')
+
+    [roll_angle_linear_response, t_lin]    = step(SS_lat('phi', 'Rudder_cmd'), time, rudder_linear_step_response_options); 
+    plot(time, roll_angle_linear_response, 'DisplayName', 'roll angle phi [Linear]')
+    
+    [heading_angle_linear_response, t_lin] = step(SS_lat('psi', 'Rudder_cmd'), time, rudder_linear_step_response_options); 
+    plot(time, heading_angle_linear_response, 'DisplayName', 'heading angle psi [Linear]')
+    
     hold off
+
     legend
+
     title('Rudder Step Response')
+
     xlabel('Time [s]')
+
     grid on
 end
+
+% absolute difference plot for rudder:
+
+if RUDDER == true 
+    figure
+    hold on
+
+    r_error    = abs(yaw_rate_linear_response - (sim_outputs.Data(:, 12) - sim_outputs.Data(1, 12)));
+    beta_error = abs(sideslip_linear_response - (sim_outputs.Data(:, 9) - sim_outputs.Data(1, 9))) ./ beta_tolerance .* 100;
+    phi_error  = abs(roll_angle_linear_response - (sim_outputs.Data(:, 4) - sim_outputs.Data(1, 4))) ./ phi_tolerance .* 100;
+    psi_error  = abs(heading_angle_linear_response - (sim_outputs.Data(:, 6) - sim_outputs.Data(1, 6))) ./ psi_tolerance .* 100;
+
+    plot(time, r_error, 'DisplayName', 'yaw rate r error')
+    plot(time, beta_error, 'DisplayName', 'sideslip beta error')
+    plot(time, phi_error, 'DisplayName', 'roll angle phi error')
+    plot(time, psi_error, 'DisplayName', 'heading angle psi error')
+
+
+    hold off
+    
+    legend
+    
+    title('Rudder Step Response')
+    
+    ylabel('|linear - nonlinear| [% of tolerance]  (p, r: rad/s)')
+    xlabel('Time [s]')
+    
+    grid on
+end
+
+% Observations:
 
 % rudder push -> nose go LEFT (r < 0) -> wind hit from right (beta > 0)
 % beta > 0 + yaw left -> plane roll LEFT (phi < 0, left wing down)
