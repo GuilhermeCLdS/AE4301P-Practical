@@ -3,9 +3,9 @@ addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'unit_conversions'))
 % Which step input to give?
 
 THRUST   = false;   % not needed for lateral modes
-ELEVATOR = true;    % not needed for lateral modes
+ELEVATOR = false;    % not needed for lateral modes
 AILERON  = false;
-RUDDER   = false;
+RUDDER   = true;
 
 PLOT_EVERYTHING = false; % doesn't include linear responses yet
 
@@ -20,9 +20,9 @@ beta_tolerance = deg2rad(2);     % D2 sideslip test size (chosen scale, not a re
 
 % ========== Inputs [metric] ==========
 SI_Thrust               = 1000;
-SI_delta_elevator       = der2rad(1);
-SI_delta_aileron        = der2rad(1);
-SI_delta_rudder         = der2rad(1);
+SI_delta_elevator       = deg2rad(1);
+SI_delta_aileron        = deg2rad(1);
+SI_delta_rudder         = deg2rad(1);
 
 % ========== Inputs [Non-SI] ==========
 
