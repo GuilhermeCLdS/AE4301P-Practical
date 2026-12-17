@@ -19,13 +19,13 @@ s = tf('s');
 
 % Washout filter (yaw feedback loop)
 
-washoutTimeConstant = 1;
-omega_washout_yaw = 1/washoutTimeConstant;
+omega_washout_yaw = 0.87; %rad/s
+washoutTimeConstant = 1/omega_washout_yaw;
 H_washout = tf([washoutTimeConstant 0], [washoutTimeConstant 1]);
 
 % Yaw Damper (P)ID
 
-yaw_damper_gain = -15.1; % magnitude TBD unit: deg per rad/s (converts r to rudder command input)
+yaw_damper_gain = -14.95; % magnitude TBD unit: deg per rad/s (converts r to rudder command input)
 
 yaw_damper = yaw_damper_gain;
 
